@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plans de classe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plans de classe">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--board:#1f4d3a;--board2:#2c6b52;--wood:#b9824b;--woodd:#8a5a2b;--paper:#fffdf5;--ink:#24324a;--muted:#6b7488;--blue:#3b6fb6;--red:#d6455d;--yellow:#f5c542;--green:#3f9d6b;--line:#d9cfb4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:var(--ink);background-color:#fbf8ee;background-image:linear-gradient(#d3e1f2 1px,transparent 1px),linear-gradient(90deg,#d3e1f2 1px,transparent 1px);background-size:28px 28px;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--board);color:#fff;border-bottom:6px solid var(--woodd);padding:env(safe-area-inset-top) 12px 0;position:sticky;top:0;z-index:20;box-shadow:0 3px 8px #0003}
+header h1{margin:0;padding:10px 4px 4px;font:700 24px "Chalkboard SE","Marker Felt","Bradley Hand",cursive;letter-spacing:.5px;text-shadow:1px 1px 0 #0004}
+header h1 small{font:12px system-ui;opacity:.7;margin-left:8px}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 0 0}
+#tabs button{flex:0 0 auto;border:0;background:#0000002e;color:#e8f3ec;font:600 15px system-ui;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer}
+#tabs button.on{background:var(--paper);color:var(--board)}
+main{max-width:1280px;margin:0 auto;padding:14px 12px 60px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:14px;box-shadow:0 2px 0 #cbbf9d;padding:14px;margin-bottom:14px}
+.card h2,.card h3{margin:0 0 8px;font:700 19px "Chalkboard SE","Marker Felt",cursive;color:var(--board)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.sp{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.btn{border:2px solid var(--woodd);background:var(--yellow);color:#3b2a10;font:700 14px system-ui;padding:8px 12px;border-radius:10px;cursor:pointer;box-shadow:0 2px 0 var(--woodd)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.g{background:#fff;border-color:var(--line);box-shadow:0 2px 0 var(--line);color:var(--ink)}
+.btn.b{background:var(--board2);border-color:var(--board);box-shadow:0 2px 0 var(--board);color:#fff}
+.btn.r{background:#fff;border-color:var(--red);box-shadow:0 2px 0 var(--red);color:var(--red)}
+.btn.s{padding:5px 9px;font-size:13px}
+.btn[disabled]{opacity:.45}
+input,select,textarea{font:16px system-ui;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{width:100%;min-height:120px}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+label.chk input{width:18px;height:18px;padding:0}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#e8f0fb;border:1.5px solid #b9cdea;border-radius:99px;padding:3px 10px;font-size:14px;margin:2px}
+.chip.F{background:#fde8ef;border-color:#f1b5c6}.chip.G{background:#e3f1fb;border-color:#a9cfea}
+.chip button{border:0;background:none;font-size:15px;cursor:pointer;color:var(--muted);padding:0}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;gap:8px;align-items:center;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.item.on{border-color:var(--green);background:#eef9f2}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:#eee;color:#555}
+.tag.t{background:#dff3e6;color:#1f7a49}.tag.a{background:#fde1e5;color:#b3243d}.tag.f{background:#fff1c4;color:#7a5a00}
+.ac{position:relative}
+.ac .sug{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:2px solid var(--blue);border-radius:10px;margin-top:2px;max-height:240px;overflow:auto;box-shadow:0 6px 16px #0003}
+.ac .sug div{padding:9px 12px;cursor:pointer;border-bottom:1px solid #eee}
+.ac .sug div.h,.ac .sug div:hover{background:#e8f0fb}
+.modal{position:fixed;inset:0;background:#0007;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.modal{align-items:center}}
+.modal>.box{background:var(--paper);width:min(520px,100%);max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;border:3px solid var(--woodd)}
+@media(min-width:700px){.modal>.box{border-radius:18px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;z-index:200;opacity:0;transition:.25s;pointer-events:none;font-size:14px}
+#toast.on{opacity:.95}
+.stage{background:#f3ead2;border:3px solid var(--woodd);border-radius:14px;overflow:hidden;touch-action:none}
+.stage svg{display:block;width:100%;height:auto;max-height:72vh;user-select:none;-webkit-user-select:none}
+.seatc{cursor:pointer}
+.warn{background:#fff1f3;border:2px solid #f3b3bd;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px}
+.ok{background:#eef9f2;border:2px solid #b5e0c5;border-radius:10px;padding:8px 10px;font-size:14px}
+body.proj header{display:none}
+body.proj main{max-width:none;padding:0}
+body.proj .noproj{display:none!important}
+body.proj .stage{border:0;border-radius:0;background:#f8f1dc}
+body.proj .stage svg{max-height:100vh;height:100vh}
+.projbar{position:fixed;right:10px;top:10px;z-index:60;display:flex;gap:6px;opacity:.25}
+.projbar:hover,.projbar:focus-within{opacity:1}
+@media print{header,.noprint,.projbar,#tabs{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.stage{border:0}.stage svg{max-height:none}}
+</style></head><body>
+<header><h1>✏️ Plans de classe<small id="ver"></small></h1><nav id="tabs"></nav></header>
+<main id="view"></main>
+<div id="modal-root"></div><div id="toast"></div>
+<script>
+'use strict';
+const VER='1.0';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const cmpFr=(a,b)=>String(a).localeCompare(String(b),'fr',{sensitivity:'base'});
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- Stockage (IndexedDB, repli localStorage) ---------- */
+const DBN='plan-de-classe-db';
+function idb(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej();const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){try{return JSON.parse(localStorage.getItem(DBN+k))}catch(_){return undefined}}}
+async function dbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=rej})}catch(e){try{localStorage.setItem(DBN+k,JSON.stringify(v))}catch(_){}}}
+let S={v:1,classes:[],rooms:[],plans:[],ui:{tab:'classes'}};
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>dbSet('state',S),200)}
+
+/* ---------- Accès aux données ---------- */
+const cls=id=>S.classes.find(c=>c.id===id);
+const room=id=>S.rooms.find(r=>r.id===id);
+const plan=id=>S.plans.find(p=>p.id===id);
+const fullName=s=>(s.prenom+' '+s.nom).trim();
+const sortSt=a=>[...a].sort((x,y)=>cmpFr(x.nom,y.nom)||cmpFr(x.prenom,y.prenom));
+const stById=(c,id)=>c&&c.students.find(s=>s.id===id);
+
+/* ---------- Fenêtres ---------- */
+function modal(html,mount){const r=$('#modal-root');r.innerHTML=`<div class="modal"><div class="box">${html}</div></div>`;const m=r.firstChild;m.addEventListener('click',e=>{if(e.target===m)closeModal()});const b=m.firstChild;if(mount)mount(b);return b}
+function closeModal(){$('#modal-root').innerHTML=''}
+
+/* ---------- Saisie semi-automatique (comme Formul'Éclair) ---------- */
+function ac(host,o){
+  host.classList.add('ac');
+  host.innerHTML=`<input type="text" placeholder="${esc(o.placeholder||'Tape un nom…')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%"><div class="sug" hidden></div>`;
+  const inp=$('input',host),sug=$('.sug',host);let items=[],hi=0;
+  const draw=()=>{
+    const q=norm(inp.value);
+    items=o.list().filter(s=>!q||norm(s.prenom+' '+s.nom).includes(q)||norm(s.nom+' '+s.prenom).includes(q));
+    items.sort((a,b)=>{const pa=norm(a.prenom).startsWith(q)||norm(a.nom).startsWith(q)?0:1,pb=norm(b.prenom).startsWith(q)||norm(b.nom).startsWith(q)?0:1;return pa-pb||cmpFr(a.nom,b.nom)});
+    items=items.slice(0,8);hi=Math.min(hi,Math.max(0,items.length-1));
+    sug.hidden=!items.length;
+    sug.innerHTML=items.map((s,i)=>`<div data-i="${i}" class="${i===hi?'h':''}">${esc(s.prenom)} <b>${esc(s.nom)}</b>${s.note?` <span class="muted">${esc(s.note)}</span>`:''}</div>`).join('');
+  };
+  const pick=s=>{if(!s)return;if(o.clear!==false)inp.value='';sug.hidden=true;o.onPick(s)};
+  inp.addEventListener('input',()=>{hi=0;draw()});
+  inp.addEventListener('focus',draw);
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();pick(items[hi])}
+    else if(e.key==='ArrowDown'){hi=Math.min(items.length-1,hi+1);draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);draw();e.preventDefault()}
+    else if(e.key==='Escape'){sug.hidden=true}
+  });
+  sug.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(items[+d.dataset.i])}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true},150));
+  return{input:inp,focus:()=>inp.focus()};
+}
+
+/* ---------- Navigation ---------- */
+const TABS=[['classes','👩‍🎓 Classes'],['rooms','🪑 Salles'],['plan','🧩 Plan'],['display','📽️ Affichage'],['data','💾 Données']];
+function go(t){S.ui.tab=t;save();render()}
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${S.ui.tab===k?'on':''}">${l}</button>`).join('');
+  $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  document.body.classList.toggle('proj',!!S.ui.proj&&S.ui.tab==='display');
+  const v={classes:viewClasses,rooms:viewRooms,plan:viewPlan,display:viewDisplay,data:viewData}[S.ui.tab]||viewClasses;
+  v($('#view'));
+}
+
+/* ---------- Géométrie des salles ---------- */
+const TBL={1:{w:1,h:1,s:[[0,0]]},2:{w:2,h:1,s:[[-.5,0],[.5,0]]},4:{w:2,h:2,s:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]}};
+function rotPt(x,y,rot){const a=(rot||0)*Math.PI/180,c=Math.round(Math.cos(a)*1e6)/1e6,s=Math.round(Math.sin(a)*1e6)/1e6;return[x*c-y*s,x*s+y*c]}
+function itemBox(it){
+  if(it.type==='table'){const t=TBL[it.n];return[t.w,t.h]}
+  if(it.type==='tableau')return[it.w,.4];
+  return[it.w,it.h];
+}
+function seatsOf(rm){
+  const out=[];
+  rm.items.filter(i=>i.type==='table').forEach(it=>TBL[it.n].s.forEach((p,i)=>{
+    const[r,s]=rotPt(p[0],p[1],it.rot);out.push({key:it.id+':'+i,tid:it.id,x:it.cx+r,y:it.cy+s});
+  }));
+  out.sort((a,b)=>Math.round(a.y*2)-Math.round(b.y*2)||a.x-b.x);
+  out.forEach((s,i)=>s.num=i+1);
+  return out;
+}
+function distBoard(rm,x,y){
+  const bs=rm.items.filter(i=>i.type==='tableau');
+  if(!bs.length)return y;
+  let m=1e9;
+  for(const b of bs){
+    const[dx,dy]=rotPt(b.w/2,0,b.rot);
+    const ax=b.cx-dx,ay=b.cy-dy,vx=2*dx,vy=2*dy;
+    let t=((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1);t=Math.max(0,Math.min(1,t));
+    m=Math.min(m,Math.hypot(x-ax-t*vx,y-ay-t*vy));
+  }
+  return m;
+}
+function bounds(rm){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  rm.items.forEach(it=>{
+    const[w,h]=itemBox(it);
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{
+      const[px,py]=rotPt(a*w/2,b*h/2,it.rot);
+      x0=Math.min(x0,it.cx+px);x1=Math.max(x1,it.cx+px);y0=Math.min(y0,it.cy+py);y1=Math.max(y1,it.cy+py);
+    });
+  });
+  if(x0>x1){x0=0;y0=0;x1=10;y1=6}
+  return{x0,y0,x1,y1};
+}
+function flipRoom(rm){
+  const b=bounds(rm);
+  return{...rm,items:rm.items.map(i=>({...i,cx:b.x0+b.x1-i.cx,cy:b.y0+b.y1-i.cy,rot:((i.rot||0)+180)%360}))};
+}
+
+/* ---------- Dessin SVG d'une salle ---------- */
+const fit=(t,max,w,k)=>Math.min(max,w/(Math.max(1,String(t).length)*k));
+function roomSVG(rm,o){
+  o=o||{};
+  const mode=o.mode||'edit';
+  const numMap=new Map(seatsOf(rm).map(s=>[s.key,s.num]));
+  const R=(o.flip&&mode!=='edit')?flipRoom(rm):rm;
+  let vb,bg='';
+  if(mode==='edit'){
+    vb=`0 0 ${rm.w} ${rm.h}`;
+    bg=`<defs><pattern id="g" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#e0d3ac" stroke-width=".03"/></pattern></defs><rect width="${rm.w}" height="${rm.h}" fill="#f8f1dc"/><rect width="${rm.w}" height="${rm.h}" fill="url(#g)"/>`;
+  }else{
+    const b=bounds(R),m=.7;
+    vb=`${b.x0-m} ${b.y0-m} ${b.x1-b.x0+2*m} ${b.y1-b.y0+2*m}`;
+  }
+  let g='';
+  R.items.forEach(it=>{
+    const[w,h]=itemBox(it);
+    const sel=o.sel===it.id;
+    let body='';
+    if(it.type==='table'){
+      body=`<rect x="${-w/2+.03}" y="${-h/2+.03}" width="${w-.06}" height="${h-.06}" rx=".12" fill="#c8955a" stroke="#8a5a2b" stroke-width=".05"/>`;
+    }else if(it.type==='tableau'){
+      const tr=it.rot%180===0?-it.rot:0;
+      body=`<rect x="${-w/2}" y="-.2" width="${w}" height=".4" rx=".05" fill="#1f4d3a" stroke="#8a5a2b" stroke-width=".1"/><text transform="rotate(${tr})" y=".02" text-anchor="middle" dominant-baseline="middle" font-size=".26" font-family="Chalkboard SE,Marker Felt,cursive" fill="#e8f3ec" letter-spacing=".04">TABLEAU</text>`;
+    }else if(it.type==='bureau'){
+      const tr=it.rot%180===0?-it.rot:0;
+      body=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx=".1" fill="#d9a066" stroke="#8a5a2b" stroke-width=".06"/><rect x="-.3" y="${h/2+.08}" width=".6" height=".4" rx=".12" fill="#7a8aa6"/><text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="middle" font-size=".3" font-weight="700" fill="#4a2f10">Bureau</text>`;
+    }else{
+      const tr=it.rot%180===0?-it.rot:0;
+      body=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx=".08" fill="#dfe6ee" stroke="#8795a8" stroke-width=".05" stroke-dasharray=".15 .1"/><text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="middle" font-size="${fit(it.label||'',.3,w-.2,.55)}" fill="#44546a">${esc(it.label||'')}</text>`;
+    }
+    if(sel)body+=`<rect x="${-w/2-.08}" y="${-h/2-.08}" width="${w+.16}" height="${h+.16}" rx=".15" fill="none" stroke="#3b6fb6" stroke-width=".08" stroke-dasharray=".2 .12"/>`;
+    g+=`<g data-item="${it.id}" transform="translate(${it.cx} ${it.cy}) rotate(${it.rot||0})" ${mode==='edit'?'style="cursor:grab"':''}>${body}</g>`;
+  });
+  seatsOf(R).forEach(s=>{
+    const num=numMap.get(s.key),sid=o.assign&&o.assign[s.key],st=sid&&o.cl?stById(o.cl,sid):null;
+    const hl=o.hl&&st&&o.hl.has(st.id),bad=o.bad&&o.bad.has(s.key),lock=o.locked&&o.locked[s.key],pend=o.pend===s.key;
+    if(mode==='edit'){
+      g+=`<g transform="translate(${s.x} ${s.y})" pointer-events="none"><rect x="-.4" y="-.4" width=".8" height=".8" rx=".1" fill="#ecd3a8" stroke="#a97a45" stroke-width=".03"/></g>`;
+      return;
+    }
+    let c=`<g class="seatc" data-seat="${s.key}" transform="translate(${s.x} ${s.y})">`;
+    if(st){
+      const sc=hl?1.12:1;
+      c+=`<g transform="scale(${sc})"><rect x="-.47" y="-.47" width=".94" height=".94" rx=".1" fill="${hl?'#ffe27a':'#fffdf5'}" stroke="${bad?'#d6455d':lock&&mode==='plan'?'#3f9d6b':'#b58a55'}" stroke-width="${bad||hl||(lock&&mode==='plan')?.07:.035}"/>`;
+      const pn=st.prenom,nm=st.nom.toUpperCase();
+      c+=`<text y="-.06" text-anchor="middle" dominant-baseline="middle" font-size="${fit(pn,.24,.86,.55)}" fill="#24324a" font-weight="600">${esc(pn)}</text>`;
+      c+=`<text y=".24" text-anchor="middle" dominant-baseline="middle" font-size="${fit(nm,.24,.86,.66)}" fill="#1f4d3a" font-weight="800">${esc(nm)}</text>`;
+      if(o.nums)c+=`<text x="-.41" y="-.36" font-size=".14" fill="#8a7a58" dominant-baseline="middle">${num}</text>`;
+      if(lock&&mode==='plan')c+=`<text x=".33" y="-.34" font-size=".17" text-anchor="middle" dominant-baseline="middle">📌</text>`;
+      c+='</g>';
+    }else{
+      c+=`<rect x="-.45" y="-.45" width=".9" height=".9" rx=".1" fill="${mode==='plan'?'#fffdf5aa':'none'}" stroke="${pend?'#3b6fb6':mode==='plan'?'#b58a55':'none'}" stroke-width="${pend?.08:.03}" stroke-dasharray=".12 .08"/>`;
+      if(mode==='plan')c+=`<text text-anchor="middle" dominant-baseline="middle" font-size=".2" fill="#a58f66">${num}</text>`;
+    }
+    g+=c+'</g>';
+  });
+  return`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,system-ui,sans-serif" preserveAspectRatio="xMidYMid meet">${bg}${g}</svg>`;
+}
+
+/* ---------- Onglet Classes ---------- */
+let draft={type:'apart',ids:[],strict:false};
+function parseStudents(txt,order){
+  const out=[];
+  txt.split(/\r?\n/).forEach(l=>{
+    l=l.trim();if(!l)return;
+    let nom='',prenom='',sexe='';
+    if(/[;\t]/.test(l)||(l.includes(',')&&l.split(',').length>=2)){
+      const p=l.split(/[;\t,]/).map(x=>x.trim());
+      if(order==='pn'){prenom=p[0];nom=p[1]||''}else{nom=p[0];prenom=p[1]||''}
+      sexe=(p[2]||'').toUpperCase();
+    }else{
+      let t=l.split(/\s+/);
+      if(t.length>1&&/^[FGM]$/i.test(t[t.length-1])){sexe=t.pop().toUpperCase()}
+      const up=t.filter(w=>w.length>1&&w===w.toUpperCase()&&/[A-ZÀ-Ý]/.test(w));
+      if(up.length&&up.length<t.length){nom=up.join(' ');prenom=t.filter(w=>!up.includes(w)).join(' ')}
+      else if(order==='pn'){prenom=t[0];nom=t.slice(1).join(' ')}
+      else{nom=t[0];prenom=t.slice(1).join(' ')}
+    }
+    sexe=sexe==='F'?'F':(sexe==='G'||sexe==='M')?'G':'';
+    if(nom||prenom)out.push({id:uid(),prenom,nom,sexe});
+  });
+  return out;
+}
+function removeStudent(c,sid){
+  c.students=c.students.filter(s=>s.id!==sid);
+  c.rules=(c.rules||[]).map(r=>({...r,ids:r.ids.filter(i=>i!==sid)})).filter(r=>r.ids.length>=2);
+  S.plans.filter(p=>p.classId===c.id).forEach(p=>{for(const k in p.assign)if(p.assign[k]===sid){delete p.assign[k];delete p.locked[k]}});
+}
+function addDemoClass(){
+  const P=[['Léa','F'],['Hugo','G'],['Emma','F'],['Lucas','G'],['Chloé','F'],['Nathan','G'],['Manon','F'],['Louis','G'],['Inès','F'],['Jules','G'],['Camille','F'],['Tom','G'],['Sarah','F'],['Enzo','G'],['Zoé','F'],['Maël','G'],['Lola','F'],['Adam','G'],['Jade','F'],['Noah','G'],['Alice','F'],['Théo','G'],['Anaïs','F'],['Axel','G']];
+  const N=['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefebvre','Michel','Garcia','David','Bertrand','Roux','Vincent','Fournier','Morel','Girard','André','Mercier'];
+  const idx=[...N.keys()].sort(()=>Math.random()-.5);
+  const c={id:uid(),name:'Classe exemple',students:P.map((p,i)=>({id:uid(),prenom:p[0],nom:N[idx[i]],sexe:p[1]})),rules:[]};
+  S.classes.push(c);S.ui.classId=c.id;save();render();
+}
+function viewClasses(h){
+  const c=cls(S.ui.classId)||S.classes[0];
+  if(c)S.ui.classId=c.id;
+  h.innerHTML=`<div class="grid2"><div class="card"><h2>📚 Mes classes</h2><div class="list">${S.classes.map(k=>`<div class="item ${c&&k.id===c.id?'on':''}" data-c="${k.id}"><b>${esc(k.name)}</b><span class="sp"></span><span class="muted">${k.students.length} élèves</span></div>`).join('')||'<div class="muted">Aucune classe pour l’instant.</div>'}</div>
+  <div class="row" style="margin-top:10px"><input id="ncn" placeholder="Nom (ex. 5e B)" style="flex:1;min-width:0"><button class="btn" id="addc">+ Classe</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn g s" id="demo">Classe d’exemple</button></div></div>
+  ${c?`<div class="card"><div class="row"><h2 style="margin:0">${esc(c.name)}</h2><span class="sp"></span><button class="btn g s" id="ren">Renommer</button><button class="btn r s" id="delc">Supprimer</button></div>
+  <div class="row" style="margin:10px 0"><button class="btn b s" id="paste">+ Ajouter des élèves (coller une liste)</button><button class="btn s" id="one">+ Un élève</button><button class="btn g s" id="toplan">Faire le plan →</button></div>
+  <div class="muted" style="margin-bottom:6px">📌 = je le place moi-même · ⭐ = à placer devant · F/G = sexe (pour alterner filles/garçons)</div>
+  <div class="list" style="max-height:55vh;overflow:auto">${sortSt(c.students).map(s=>`<div class="item" data-s="${s.id}" style="cursor:default"><span style="flex:1;min-width:0"><b>${esc(s.nom.toUpperCase())}</b> ${esc(s.prenom)}</span><button class="btn g s" data-sx="${s.id}">${s.sexe||'–'}</button><button class="btn s ${s.libre?'':'g'}" data-lb="${s.id}">📌</button><button class="btn s ${s.devant?'':'g'}" data-dv="${s.id}">⭐</button><button class="btn g s" data-ed="${s.id}">✎</button></div>`).join('')||'<div class="muted">Colle une liste (un élève par ligne) pour commencer.</div>'}</div></div>`:''}</div>
+  ${c?`<div class="card"><h2>🤝 Règles de placement — ${esc(c.name)}</h2><div class="muted" style="margin-bottom:8px">Ces règles suivent la classe : elles sont réadaptées automatiquement à chaque salle.</div><div class="list" id="rules">${(c.rules||[]).map(r=>`<div class="item" style="cursor:default;flex-wrap:wrap"><span class="tag ${r.type==='together'?'t':'a'}">${r.type==='together'?'Ensemble':'Séparés'}</span>${r.strict?'<span class="tag f">impératif</span>':''}<span style="flex:1">${r.ids.map(i=>{const s=stById(c,i);return s?`<span class="chip ${s.sexe}">${esc(fullName(s))}</span>`:''}).join('')}</span><button class="btn r s" data-dr="${r.id}">✕</button></div>`).join('')||'<div class="muted">Aucune règle.</div>'}</div>
+  <h3 style="margin-top:14px">Nouvelle règle</h3><div id="draft"></div></div>`:''}`;
+  $$('[data-c]',h).forEach(e=>e.onclick=()=>{S.ui.classId=e.dataset.c;draft.ids=[];save();render()});
+  $('#addc',h).onclick=()=>{const n=$('#ncn',h).value.trim();if(!n)return toast('Donne un nom à la classe');const k={id:uid(),name:n,students:[],rules:[]};S.classes.push(k);S.ui.classId=k.id;save();render()};
+  $('#demo',h).onclick=addDemoClass;
+  if(!c)return;
+  $('#ren',h).onclick=()=>{const n=prompt('Nouveau nom',c.name);if(n&&n.trim()){c.name=n.trim();save();render()}};
+  $('#delc',h).onclick=()=>{if(confirm('Supprimer « '+c.name+' » et ses plans ?')){S.classes=S.classes.filter(k=>k.id!==c.id);S.plans=S.plans.filter(p=>p.classId!==c.id);S.ui.classId=null;save();render()}};
+  $('#toplan',h).onclick=()=>{S.ui.planClass=c.id;go('plan')};
+  $('#paste',h).onclick=()=>modal(`<h2>Ajouter des élèves</h2><p class="muted">Un élève par ligne. Exemples : <i>DUPONT Marie</i> · <i>Dupont Marie F</i> · <i>Dupont;Marie;F</i></p><div class="row" style="margin-bottom:8px"><span>Ordre sans majuscules :</span><select id="ord"><option value="np">Nom Prénom</option><option value="pn">Prénom Nom</option></select></div><textarea id="ta" placeholder="DUPONT Marie&#10;MARTIN Lucas G"></textarea><div class="row" style="margin-top:10px"><button class="btn g" id="x">Annuler</button><span class="sp"></span><button class="btn b" id="ok">Ajouter</button></div>`,b=>{
+    $('#x',b).onclick=closeModal;
+    $('#ok',b).onclick=()=>{const l=parseStudents($('#ta',b).value,$('#ord',b).value);c.students.push(...l);save();closeModal();render();toast(l.length+' élève(s) ajouté(s)')};
+  });
+  $('#one',h).onclick=()=>editStudent(c,null);
+  $$('[data-ed]',h).forEach(e=>e.onclick=()=>editStudent(c,e.dataset.ed));
+  $$('[data-sx]',h).forEach(e=>e.onclick=()=>{const s=stById(c,e.dataset.sx);s.sexe=s.sexe==='F'?'G':s.sexe==='G'?'':'F';save();render()});
+  $$('[data-lb]',h).forEach(e=>e.onclick=()=>{const s=stById(c,e.dataset.lb);s.libre=!s.libre;save();render()});
+  $$('[data-dv]',h).forEach(e=>e.onclick=()=>{const s=stById(c,e.dataset.dv);s.devant=!s.devant;save();render()});
+  $$('[data-dr]',h).forEach(e=>e.onclick=()=>{c.rules=c.rules.filter(r=>r.id!==e.dataset.dr);save();render()});
+  drawDraft(c);
+}
+function drawDraft(c){
+  const d=$('#draft');if(!d)return;
+  d.innerHTML=`<div class="row"><select id="rt"><option value="apart">✂️ À séparer</option><option value="together">🤝 Peuvent rester ensemble</option></select><label class="chk"><input type="checkbox" id="rs">impératif</label></div><div style="margin:8px 0">${draft.ids.map(i=>{const s=stById(c,i);return s?`<span class="chip ${s.sexe}">${esc(fullName(s))} <button data-rm="${i}">✕</button></span>`:''}).join('')||'<span class="muted">Choisis au moins 2 élèves…</span>'}</div><div class="row"><div style="flex:1;min-width:200px" id="acd"></div><button class="btn b" id="addr">Ajouter la règle</button></div>`;
+  $('#rt').value=draft.type;$('#rs').checked=draft.strict;
+  $('#rt').onchange=e=>draft.type=e.target.value;
+  $('#rs').onchange=e=>draft.strict=e.target.checked;
+  ac($('#acd'),{list:()=>sortSt(c.students).filter(s=>!draft.ids.includes(s.id)),onPick:s=>{draft.ids.push(s.id);drawDraft(c);$('#acd input').focus()}});
+  $$('[data-rm]',d).forEach(b=>b.onclick=()=>{draft.ids=draft.ids.filter(i=>i!==b.dataset.rm);drawDraft(c)});
+  $('#addr').onclick=()=>{if(draft.ids.length<2)return toast('Choisis au moins 2 élèves');(c.rules=c.rules||[]).push({id:uid(),type:draft.type,ids:[...draft.ids],strict:draft.strict});draft.ids=[];save();render();toast('Règle ajoutée')};
+}
+function editStudent(c,sid){
+  const s=sid?stById(c,sid):{prenom:'',nom:'',sexe:''};
+  modal(`<h2>${sid?'Modifier':'Nouvel'} élève</h2><div class="list"><input id="fp" placeholder="Prénom" value="${esc(s.prenom)}"><input id="fn" placeholder="Nom" value="${esc(s.nom)}"><select id="fs"><option value="">Sexe : non précisé</option><option value="F">Fille</option><option value="G">Garçon</option></select><label class="chk"><input type="checkbox" id="fl" ${s.libre?'checked':''}>📌 Je le place moi-même</label><label class="chk"><input type="checkbox" id="fd" ${s.devant?'checked':''}>⭐ À placer devant</label></div><div class="row" style="margin-top:12px">${sid?'<button class="btn r" id="del">Supprimer</button>':''}<span class="sp"></span><button class="btn g" id="x">Annuler</button><button class="btn b" id="ok">OK</button></div>`,b=>{
+    $('#fs',b).value=s.sexe||'';
+    $('#x',b).onclick=closeModal;
+    if(sid)$('#del',b).onclick=()=>{removeStudent(c,sid);save();closeModal();render()};
+    $('#ok',b).onclick=()=>{
+      const p=$('#fp',b).value.trim(),n=$('#fn',b).value.trim();if(!p&&!n)return;
+      const o=sid?s:{id:uid()};Object.assign(o,{prenom:p,nom:n,sexe:$('#fs',b).value,libre:$('#fl',b).checked,devant:$('#fd',b).checked});
+      if(!sid)c.students.push(o);save();closeModal();render();
+    };
+  });
+}
+
+/* ---------- Onglet Salles ---------- */
+const snap=v=>Math.round(v*2)/2;
+const newRoom=name=>({id:uid(),name,w:22,h:14,items:[]});
+function addItem(rm,type,extra){
+  const it=Object.assign({id:uid(),type,cx:Math.round(rm.w/2),cy:Math.round(rm.h/2),rot:0},extra);
+  rm.items.push(it);return it;
+}
+function genRows(rm,cols,rows,n){
+  const t=TBL[n],gx=n===1?.5:1,gy=n===4?1:.5;
+  const totalW=cols*t.w+(cols-1)*gx;
+  rm.w=Math.max(16,Math.ceil(totalW+4));
+  const x0=snap((rm.w-totalW)/2),y0=4.5;
+  rm.h=Math.ceil(y0+rows*t.h+(rows-1)*gy+1.5);
+  rm.items=[];
+  addItem(rm,'tableau',{cx:rm.w/2,cy:.7,w:Math.min(8,Math.max(5,Math.floor(totalW/2)*2))});
+  addItem(rm,'bureau',{cx:3,cy:2.5,w:2.4,h:1.2});
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)addItem(rm,'table',{n,cx:x0+t.w/2+c*(t.w+gx),cy:y0+t.h/2+r*(t.h+gy)});
+}
+function ensureRoom(){
+  if(!S.rooms.length){const r=newRoom('Salle type (tables de 2)');genRows(r,4,5,2);S.rooms.push(r);S.ui.roomId=r.id}
+}
+function viewRooms(h){
+  ensureRoom();
+  const rm=room(S.ui.roomId)||S.rooms[0];S.ui.roomId=rm.id;
+  const seats=seatsOf(rm).length;
+  h.innerHTML=`<div class="grid2" style="grid-template-columns:minmax(240px,300px) 1fr;align-items:start"><div class="card"><h2>🏫 Mes salles</h2><div class="list">${S.rooms.map(r=>`<div class="item ${r.id===rm.id?'on':''}" data-r="${r.id}"><b>${esc(r.name)}</b><span class="sp"></span><span class="muted">${seatsOf(r).length} pl.</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="nr">+ Salle vide</button><button class="btn b" id="gr">+ En rangées…</button></div></div>
+  <div><div class="card"><div class="row"><input id="rn" value="${esc(rm.name)}" style="flex:1;min-width:150px;font-weight:700"><span class="tag t">${seats} places</span><button class="btn g s" id="dup">Dupliquer</button><button class="btn r s" id="del">Supprimer</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn s" data-add="table1">+ Table 1 élève</button><button class="btn s" data-add="table2">+ Table 2 élèves</button><button class="btn s" data-add="table4">+ Table 4 élèves</button><button class="btn b s" data-add="tableau">+ Tableau</button><button class="btn b s" data-add="bureau">+ Bureau prof</button><button class="btn g s" data-add="objet">+ Objet (porte…)</button></div></div>
+  <div class="stage" id="stage"></div><div class="card" id="rpanel" style="margin-top:14px"></div><div class="muted">Glisse les éléments avec le doigt, le stylet ou la souris. Le tableau indique l’avant de la classe.</div></div></div>`;
+  $$('[data-r]',h).forEach(e=>e.onclick=()=>{S.ui.roomId=e.dataset.r;S.ui.sel=null;save();render()});
+  $('#nr',h).onclick=()=>{const r=newRoom('Nouvelle salle');addItem(r,'tableau',{cx:11,cy:.7,w:8});S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();render()};
+  $('#gr',h).onclick=()=>modal(`<h2>Salle en rangées</h2><div class="list"><label>Type de table <select id="gn"><option value="2">Tables de 2 élèves</option><option value="1">Tables de 1 élève</option><option value="4">Tables de 4 élèves (îlots)</option></select></label><label>Colonnes de tables <input id="gc" type="number" min="1" max="10" value="4" style="width:80px"></label><label>Rangées <input id="gw" type="number" min="1" max="10" value="5" style="width:80px"></label><label>Nom <input id="gnm" value="Salle en rangées"></label></div><p class="muted">Tableau et bureau sont ajoutés en haut : tu pourras ensuite tout déplacer.</p><div class="row"><button class="btn g" id="x">Annuler</button><span class="sp"></span><button class="btn b" id="ok">Créer</button></div>`,b=>{
+    $('#x',b).onclick=closeModal;
+    $('#ok',b).onclick=()=>{const r=newRoom($('#gnm',b).value.trim()||'Salle');genRows(r,Math.max(1,+$('#gc',b).value||1),Math.max(1,+$('#gw',b).value||1),+$('#gn',b).value);S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();closeModal();render()};
+  });
+  $('#rn',h).onchange=e=>{rm.name=e.target.value.trim()||rm.name;save();render()};
+  $('#dup',h).onclick=()=>{const r=JSON.parse(JSON.stringify(rm));r.id=uid();r.name=rm.name+' (copie)';r.items.forEach(i=>i.id=uid());S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();render()};
+  $('#del',h).onclick=()=>{
+    const n=S.plans.filter(p=>p.roomId===rm.id).length;
+    if(!confirm('Supprimer « '+rm.name+' »'+(n?' et '+n+' plan(s) associé(s)':'')+' ?'))return;
+    S.rooms=S.rooms.filter(r=>r.id!==rm.id);S.plans=S.plans.filter(p=>p.roomId!==rm.id);S.ui.roomId=null;S.ui.sel=null;save();render();
+  };
+  $$('[data-add]',h).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.add;let it;
+    if(k.startsWith('table'))it=addItem(rm,'table',{n:+k.slice(5)});
+    else if(k==='tableau')it=addItem(rm,'tableau',{w:6});
+    else if(k==='bureau')it=addItem(rm,'bureau',{w:2.4,h:1.2});
+    else it=addItem(rm,'objet',{w:1.5,h:1,label:'Porte'});
+    S.ui.sel=it.id;save();drawStage(rm);drawPanel(rm);
+  });
+  const st=$('#stage',h);
+  let drag=null;
+  st.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-item]');
+    S.ui.sel=g?g.dataset.item:null;
+    if(g){
+      const it=rm.items.find(i=>i.id===g.dataset.item),p=svgPt(st,e);
+      drag={it,dx:it.cx-p.x,dy:it.cy-p.y,moved:false};
+      st.setPointerCapture(e.pointerId);
+    }
+    drawStage(rm);drawPanel(rm);
+  });
+  st.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const p=svgPt(st,e);
+    const nx=Math.max(0,Math.min(rm.w,snap(p.x+drag.dx))),ny=Math.max(0,Math.min(rm.h,snap(p.y+drag.dy)));
+    if(nx!==drag.it.cx||ny!==drag.it.cy){drag.it.cx=nx;drag.it.cy=ny;drag.moved=true;drawStage(rm)}
+  });
+  const end=()=>{if(drag&&drag.moved)save();drag=null};
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+  drawStage(rm);drawPanel(rm);
+}
+function svgPt(host,e){
+  const svg=$('svg',host),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function drawStage(rm){const st=$('#stage');if(st)st.innerHTML=roomSVG(rm,{mode:'edit',sel:S.ui.sel})}
+function drawPanel(rm){
+  const p=$('#rpanel');if(!p)return;
+  const it=rm.items.find(i=>i.id===S.ui.sel);
+  const step=(k,l,s,min,max)=>`<span class="row" style="gap:4px"><span class="muted">${l}</span><button class="btn g s" data-st="${k}" data-d="-${s}">−</button><b>${it[k]}</b><button class="btn g s" data-st="${k}" data-d="${s}">+</button></span>`;
+  const nm={table:'Table de '+(it&&it.n),tableau:'Tableau',bureau:'Bureau du prof',objet:'Objet'}[it&&it.type];
+  p.innerHTML=(it?`<div class="row"><b>${nm}</b><button class="btn g s" id="rl">⟲ 90°</button><button class="btn g s" id="rr">⟳ 90°</button><button class="btn g s" id="dp">Dupliquer</button><button class="btn r s" id="rm">Retirer</button></div><div class="row" style="margin-top:8px">${it.type==='table'?`<select id="tn"><option value="1">1 élève</option><option value="2">2 élèves</option><option value="4">4 élèves</option></select>`:''}${it.type!=='table'?step('w','Largeur',.5):''}${it.type==='bureau'||it.type==='objet'?step('h','Hauteur',.5):''}${it.type==='objet'?`<input id="ol" value="${esc(it.label||'')}" style="width:150px" placeholder="Libellé">`:''}</div>`:'<span class="muted">Touche un élément pour le tourner, le dupliquer ou le modifier.</span>')+`<div class="row" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><span class="muted">Taille de la zone</span><button class="btn g s" data-rs="w-1">−</button><b>${rm.w}</b><button class="btn g s" data-rs="w1">+</button><span class="muted">×</span><button class="btn g s" data-rs="h-1">−</button><b>${rm.h}</b><button class="btn g s" data-rs="h1">+</button></div>`;
+  if(it){
+    const redo=()=>{save();drawStage(rm);drawPanel(rm)};
+    $('#rl',p).onclick=()=>{it.rot=((it.rot||0)+270)%360;redo()};
+    $('#rr',p).onclick=()=>{it.rot=((it.rot||0)+90)%360;redo()};
+    $('#dp',p).onclick=()=>{const c={...it,id:uid(),cx:Math.min(rm.w,it.cx+1),cy:Math.min(rm.h,it.cy+1)};rm.items.push(c);S.ui.sel=c.id;redo()};
+    $('#rm',p).onclick=()=>{const n=S.plans.filter(q=>q.roomId===rm.id&&Object.keys(q.assign).some(k=>k.startsWith(it.id+':'))).length;if(n&&!confirm('Des élèves sont placés ici dans '+n+' plan(s). Retirer quand même ?'))return;rm.items=rm.items.filter(i=>i.id!==it.id);S.plans.filter(q=>q.roomId===rm.id).forEach(q=>{for(const k of Object.keys(q.assign))if(k.startsWith(it.id+':')){delete q.assign[k];delete q.locked[k]}});S.ui.sel=null;redo()};
+    if($('#tn',p)){$('#tn',p).value=it.n;$('#tn',p).onchange=e=>{it.n=+e.target.value;redo()}}
+    if($('#ol',p))$('#ol',p).oninput=e=>{it.label=e.target.value;save();drawStage(rm)};
+    $$('[data-st]',p).forEach(b=>b.onclick=()=>{it[b.dataset.st]=Math.max(.5,Math.min(20,it[b.dataset.st]+ +b.dataset.d));redo()});
+  }
+  $$('[data-rs]',p).forEach(b=>b.onclick=()=>{const k=b.dataset.rs[0],d=+b.dataset.rs.slice(1);rm[k]=Math.max(8,Math.min(40,rm[k]+d));save();drawStage(rm);drawPanel(rm)});
+}
+
+/* ---------- Moteur de placement ---------- */
+const APART=2.2,NEAR=1.6;
+const sdist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function cleanPlan(p){
+  const c=cls(p.classId),rm=room(p.roomId);if(!c||!rm)return;
+  const keys=new Set(seatsOf(rm).map(s=>s.key)),seen=new Set();
+  for(const k of Object.keys(p.assign)){
+    const sid=p.assign[k];
+    if(!keys.has(k)||!stById(c,sid)||seen.has(sid)){delete p.assign[k];delete p.locked[k]}else seen.add(sid);
+  }
+  for(const k of Object.keys(p.locked))if(!p.assign[k])delete p.locked[k];
+}
+function whereMap(p){
+  const rm=room(p.roomId),by=new Map(seatsOf(rm).map(s=>[s.key,s])),w=new Map();
+  for(const k in p.assign)if(by.has(k))w.set(p.assign[k],by.get(k));
+  return w;
+}
+function ruleCost(c,w,rm,opts){
+  let cost=0;
+  for(const r of c.rules||[]){
+    const ids=r.ids.filter(i=>w.has(i));
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=w.get(ids[i]),b=w.get(ids[j]),same=a.tid===b.tid,d=same?0:sdist(a,b);
+      if(r.type==='together')cost+=(r.strict?6:1.5)*d;
+      else if(same||d<APART)cost+=(r.strict?30:8)*(APART-d+1);
+    }
+  }
+  for(const s of c.students){
+    const a=w.get(s.id);if(!a)continue;
+    const db=distBoard(rm,a.x,a.y);
+    if(s.devant)cost+=.9*db;
+    if(opts.front)cost+=.12*db;
+  }
+  if(opts.mix){
+    const bt={};
+    w.forEach((a,sid)=>{(bt[a.tid]=bt[a.tid]||[]).push(stById(c,sid).sexe)});
+    for(const t in bt){const l=bt[t];for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(l[i]&&l[i]===l[j])cost+=1}
+  }
+  return cost;
+}
+function generate(p){
+  const c=cls(p.classId),rm=room(p.roomId);if(!c||!rm)return;
+  cleanPlan(p);
+  const opts=p.opts||{};
+  for(const k of Object.keys(p.assign))if(!p.locked[k])delete p.assign[k];
+  const seats=seatsOf(rm),fixedIds=new Set(Object.values(p.assign));
+  const freeSeats=seats.filter(s=>!p.locked[s.key]);
+  let mov=c.students.filter(s=>!fixedIds.has(s.id)&&!s.libre);
+  mov=mov.sort(()=>Math.random()-.5).sort((a,b)=>(b.devant?1:0)-(a.devant?1:0));
+  mov=mov.slice(0,freeSeats.length);
+  const n=freeSeats.length,occ=new Array(n).fill(null);
+  const order=[...Array(n).keys()].sort(()=>Math.random()-.5);
+  mov.forEach((s,i)=>{occ[order[i]]=s.id});
+  const fixedW=whereMap(p);
+  const costOf=()=>{const w=new Map(fixedW);occ.forEach((sid,i)=>{if(sid)w.set(sid,freeSeats[i])});return ruleCost(c,w,rm,opts)};
+  if(n>1&&mov.length){
+    let cur=costOf(),best=cur,bestOcc=[...occ];
+    const IT=Math.min(40000,4000+n*mov.length*40),T0=3,T1=.03;
+    for(let it=0;it<IT;it++){
+      const T=T0*Math.pow(T1/T0,it/IT);
+      const i=Math.floor(Math.random()*n),j=Math.floor(Math.random()*n);
+      if(i===j||(occ[i]===null&&occ[j]===null))continue;
+      [occ[i],occ[j]]=[occ[j],occ[i]];
+      const nc=costOf(),d=nc-cur;
+      if(d<=0||Math.random()<Math.exp(-d/T)){cur=nc;if(cur<best){best=cur;bestOcc=[...occ]}}
+      else[occ[i],occ[j]]=[occ[j],occ[i]];
+      if(best===0&&it>IT*.3)break;
+    }
+    bestOcc.forEach((sid,i)=>{occ[i]=sid});
+  }
+  occ.forEach((sid,i)=>{if(sid)p.assign[freeSeats[i].key]=sid});
+}
+function analyze(p){
+  const c=cls(p.classId),rm=room(p.roomId),w=whereMap(p),bad=new Set(),apart=[],tog=[];
+  for(const r of c.rules||[]){
+    const ids=r.ids.filter(i=>w.has(i));
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=w.get(ids[i]),b=w.get(ids[j]),same=a.tid===b.tid,d=same?0:sdist(a,b);
+      const nm=fullName(stById(c,ids[i]))+' et '+fullName(stById(c,ids[j]));
+      if(r.type==='apart'&&(same||d<APART)){bad.add(a.key);bad.add(b.key);apart.push(nm)}
+      if(r.type==='together'&&!same&&d>NEAR)tog.push(nm);
+    }
+  }
+  const placed=new Set(Object.values(p.assign));
+  const unplaced=c.students.filter(s=>!placed.has(s.id));
+  return{bad,apart,tog,unplaced,seats:seatsOf(rm).length};
+}
+function newPlan(classId,roomId,name){
+  const rm=room(roomId);
+  return{id:uid(),classId,roomId,name:name||('Plan du '+new Date().toLocaleDateString('fr-FR')),assign:{},locked:{},opts:{front:true,mix:false}};
+}
+
+/* ---------- Onglet Plan ---------- */
+function curPlan(){
+  let p=plan(S.ui.planId);
+  if(p&&(!cls(p.classId)||!room(p.roomId)))p=null;
+  return p||null;
+}
+function assignTo(p,key,sid,lock){
+  for(const k of Object.keys(p.assign))if(p.assign[k]===sid){delete p.assign[k];delete p.locked[k]}
+  p.assign[key]=sid;if(lock)p.locked[key]=true;else delete p.locked[key];
+}
+function viewPlan(h){
+  ensureRoom();
+  if(!S.classes.length){h.innerHTML=`<div class="card"><h2>🧩 Plan</h2><p>Commence par créer une classe dans l’onglet <b>Classes</b>.</p><button class="btn" id="g">Aller aux classes</button></div>`;$('#g',h).onclick=()=>go('classes');return}
+  const plans=S.plans.filter(p=>p.classId===(S.ui.planClass||S.ui.classId||S.classes[0].id));
+  const clId=S.ui.planClass||S.ui.classId||S.classes[0].id;
+  S.ui.planClass=cls(clId)?clId:S.classes[0].id;
+  const c=cls(S.ui.planClass);
+  let p=curPlan();
+  if(p&&p.classId!==c.id)p=null;
+  if(!p){p=S.plans.find(q=>q.classId===c.id&&room(q.roomId))||null;S.ui.planId=p?p.id:null}
+  h.innerHTML=`<div class="card"><div class="row"><label>Classe <select id="pc">${S.classes.map(k=>`<option value="${k.id}" ${k.id===c.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select></label>
+  <label>Plan <select id="pp">${S.plans.filter(q=>q.classId===c.id).map(q=>`<option value="${q.id}" ${p&&q.id===p.id?'selected':''}>${esc(q.name)} — ${esc((room(q.roomId)||{}).name||'?')}</option>`).join('')||'<option value="">(aucun)</option>'}</select></label>
+  <button class="btn b" id="np">+ Nouveau plan</button>${p?'<button class="btn g s" id="rnp">Renommer</button><button class="btn r s" id="dlp">Supprimer</button>':''}</div></div>
+  <div id="pbody"></div>`;
+  $('#pc',h).onchange=e=>{S.ui.planClass=e.target.value;S.ui.planId=null;S.ui.seat=null;save();render()};
+  $('#pp',h).onchange=e=>{S.ui.planId=e.target.value;S.ui.seat=null;save();render()};
+  $('#np',h).onclick=()=>modal(`<h2>Nouveau plan — ${esc(c.name)}</h2><div class="list"><label>Salle <select id="nr">${S.rooms.map(r=>`<option value="${r.id}">${esc(r.name)} (${seatsOf(r).length} places)</option>`).join('')}</select></label><label>Nom <input id="nn" value="Plan du ${new Date().toLocaleDateString('fr-FR')}"></label><label class="chk"><input type="checkbox" id="auto" checked>Générer automatiquement</label></div><div class="row" style="margin-top:12px"><button class="btn g" id="x">Annuler</button><span class="sp"></span><button class="btn b" id="ok">Créer</button></div>`,b=>{
+    $('#x',b).onclick=closeModal;
+    $('#ok',b).onclick=()=>{const q=newPlan(c.id,$('#nr',b).value,$('#nn',b).value.trim());if($('#auto',b).checked)generate(q);S.plans.push(q);S.ui.planId=q.id;S.ui.seat=null;save();closeModal();render()};
+  });
+  if(!p){$('#pbody',h).innerHTML=`<div class="card muted">Crée un plan en choisissant la salle de cette classe.</div>`;return}
+  $('#rnp',h).onclick=()=>{const n=prompt('Nom du plan',p.name);if(n&&n.trim()){p.name=n.trim();save();render()}};
+  $('#dlp',h).onclick=()=>{if(confirm('Supprimer ce plan ?')){S.plans=S.plans.filter(q=>q.id!==p.id);S.ui.planId=null;save();render()}};
+  cleanPlan(p);
+  drawPlan($('#pbody',h),p);
+}
+function drawPlan(host,p){
+  const c=cls(p.classId),rm=room(p.roomId),a=analyze(p);
+  const sel=S.ui.seat,seatSid=sel&&p.assign[sel];
+  const placed=new Set(Object.values(p.assign));
+  host.innerHTML=`<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start"><div>
+  <div class="card"><div class="row"><label>Salle <select id="rsel">${S.rooms.map(r=>`<option value="${r.id}" ${r.id===rm.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
+  <button class="btn" id="gen">🎲 Générer</button><button class="btn g s" id="clr">Vider (sauf 📌)</button><span class="sp"></span><label class="chk"><input type="checkbox" id="of" ${p.opts.front?'checked':''}>Plutôt devant</label><label class="chk"><input type="checkbox" id="om" ${p.opts.mix?'checked':''}>Alterner F/G</label></div>
+  <div class="muted" style="margin-top:6px">${placed.size}/${c.students.length} élèves placés · ${a.seats} places. Salle changée = règles réadaptées d’un clic sur « Générer ».</div></div>
+  <div class="stage" id="pst">${roomSVG(rm,{mode:'plan',cl:c,assign:p.assign,locked:p.locked,bad:a.bad,pend:sel,nums:true})}</div>
+  ${a.apart.length?`<div class="warn">⚠️ À séparer mais trop proches : ${a.apart.map(esc).join(' · ')}</div>`:''}${a.tog.length?`<div class="warn" style="background:#fff8e1;border-color:#f0d98a">ℹ️ Pas voisins alors que c’est souhaité : ${a.tog.map(esc).join(' · ')}</div>`:''}${!a.apart.length&&!a.tog.length&&placed.size?'<div class="ok">✅ Toutes les règles sont respectées.</div>':''}
+  </div><div>
+  <div class="card"><h3>${sel?'Place sélectionnée':'Placer un élève'}</h3>${sel?`<div class="muted" style="margin-bottom:6px">Place n°${seatsOf(rm).find(s=>s.key===sel).num}${seatSid?' — '+esc(fullName(stById(c,seatSid))):' (vide)'}</div>`:'<div class="muted" style="margin-bottom:6px">Touche une place, puis tape un nom (saisie semi-automatique). Touche une 2e place pour échanger.</div>'}
+  <div id="acp"></div>
+  ${sel&&seatSid?`<div class="row" style="margin-top:8px"><button class="btn s ${p.locked[sel]?'':'g'}" id="lk">📌 ${p.locked[sel]?'Place fixée':'Fixer cette place'}</button><button class="btn r s" id="rmv">Retirer</button></div><div class="muted" style="margin-top:4px">Les places 📌 ne bougent pas lors d’une génération.</div>`:''}</div>
+  <div class="card"><h3>Pas encore placés (${c.students.length-placed.size})</h3><div>${sortSt(c.students.filter(s=>!placed.has(s.id))).map(s=>`<span class="chip ${s.sexe}" data-un="${s.id}" style="cursor:pointer">${esc(fullName(s))}${s.libre?' 📌':''}</span>`).join('')||'<span class="muted">Tout le monde a une place 🎉</span>'}</div></div></div></div>`;
+  $('#rsel').onchange=e=>{p.roomId=e.target.value;S.ui.seat=null;cleanPlan(p);save();render()};
+  $('#gen').onclick=()=>{generate(p);S.ui.seat=null;save();drawPlan(host,p)};
+  $('#clr').onclick=()=>{for(const k of Object.keys(p.assign))if(!p.locked[k])delete p.assign[k];save();drawPlan(host,p)};
+  $('#of').onchange=e=>{p.opts.front=e.target.checked;save()};
+  $('#om').onchange=e=>{p.opts.mix=e.target.checked;save()};
+  $('#pst').addEventListener('click',e=>{
+    const g=e.target.closest('[data-seat]');if(!g)return;
+    const k=g.dataset.seat;
+    if(sel&&sel!==k&&seatSid){
+      const o=p.assign[k],ol=p.locked[k],sl=p.locked[sel];
+      p.assign[k]=seatSid;if(sl)p.locked[k]=true;else delete p.locked[k];
+      if(o){p.assign[sel]=o;if(ol)p.locked[sel]=true;else delete p.locked[sel]}else{delete p.assign[sel];delete p.locked[sel]}
+      S.ui.seat=null;
+    }else S.ui.seat=sel===k?null:k;
+    save();drawPlan(host,p);
+  });
+  const lst=()=>sortSt(c.students);
+  const acx=ac($('#acp'),{placeholder:sel?'Nom de l’élève à placer ici…':'Choisis d’abord une place',list:lst,onPick:s=>{
+    if(!sel)return toast('Touche d’abord une place sur le plan');
+    assignTo(p,sel,s.id,true);S.ui.seat=null;save();drawPlan(host,p);toast(fullName(s)+' placé(e) 📌');
+  }});
+  if(sel&&!seatSid)acx.focus();
+  const lk=$('#lk');if(lk)lk.onclick=()=>{if(p.locked[sel])delete p.locked[sel];else p.locked[sel]=true;save();drawPlan(host,p)};
+  const rv=$('#rmv');if(rv)rv.onclick=()=>{delete p.assign[sel];delete p.locked[sel];save();drawPlan(host,p)};
+  $$('[data-un]',host).forEach(b=>b.onclick=()=>{
+    if(!sel)return toast('Touche d’abord une place vide');
+    assignTo(p,sel,b.dataset.un,true);S.ui.seat=null;save();drawPlan(host,p);
+  });
+}
+
+/* ---------- Onglet Affichage (vidéoprojecteur) ---------- */
+function viewDisplay(h){
+  const plans=S.plans.filter(p=>cls(p.classId)&&room(p.roomId));
+  if(!plans.length){h.innerHTML=`<div class="card"><h2>📽️ Affichage</h2><p>Aucun plan prêt. Crée-en un dans l’onglet <b>Plan</b>.</p></div>`;return}
+  let p=curPlan();if(!p||!plans.includes(p))p=plans[0];S.ui.planId=p.id;
+  const c=cls(p.classId),rm=room(p.roomId);
+  const D=S.ui.disp=S.ui.disp||{flip:false,nums:false,hl:null};
+  const hl=D.hl&&stById(c,D.hl)?new Set([D.hl]):null;
+  const proj=!!S.ui.proj;
+  h.innerHTML=`${proj?`<div class="projbar"><button class="btn s" id="fl">⇅ Vue élèves</button><button class="btn s" id="ex">✕ Quitter</button></div>`:''}
+  <div class="card noproj"><div class="row"><label>Classe <select id="dc">${[...new Set(plans.map(q=>q.classId))].map(i=>`<option value="${i}" ${i===c.id?'selected':''}>${esc(cls(i).name)}</option>`).join('')}</select></label>
+  <label>Plan <select id="dp">${plans.filter(q=>q.classId===c.id).map(q=>`<option value="${q.id}" ${q.id===p.id?'selected':''}>${esc(q.name)} — ${esc(room(q.roomId).name)}</option>`).join('')}</select></label>
+  <label class="chk"><input type="checkbox" id="dn" ${D.nums?'checked':''}>N° de place</label><label class="chk"><input type="checkbox" id="df" ${D.flip?'checked':''}>Tableau en bas (vue du fond)</label>
+  <span class="sp"></span><button class="btn b" id="pr">📽️ Plein écran</button><button class="btn g" id="pt">🖨️ Imprimer</button></div>
+  <div class="row" style="margin-top:8px"><span>🔍 Où est…</span><div id="fa" style="flex:1;min-width:200px;max-width:320px"></div>${hl?'<button class="btn g s" id="nohl">Effacer</button>':''}</div></div>
+  <div class="stage" id="dst"><div style="padding:6px 14px 0;font:700 clamp(20px,3vw,34px) 'Chalkboard SE','Marker Felt',cursive;color:#1f4d3a;display:flex;justify-content:space-between"><span>${esc(c.name)}</span><span style="opacity:.7">${esc(rm.name)}</span></div>${roomSVG(rm,{mode:'display',cl:c,assign:p.assign,nums:D.nums,flip:D.flip,hl})}</div>`;
+  const re=()=>render();
+  $('#dc',h)&&($('#dc',h).onchange=e=>{const q=plans.find(x=>x.classId===e.target.value);S.ui.planId=q.id;S.ui.planClass=q.classId;D.hl=null;save();re()});
+  $('#dp',h)&&($('#dp',h).onchange=e=>{S.ui.planId=e.target.value;D.hl=null;save();re()});
+  $('#dn',h)&&($('#dn',h).onchange=e=>{D.nums=e.target.checked;save();re()});
+  $('#df',h)&&($('#df',h).onchange=e=>{D.flip=e.target.checked;save();re()});
+  $('#pr',h)&&($('#pr',h).onclick=()=>{S.ui.proj=true;re();const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})});
+  $('#pt',h)&&($('#pt',h).onclick=()=>window.print());
+  $('#ex',h)&&($('#ex',h).onclick=()=>{S.ui.proj=false;if(document.fullscreenElement)document.exitFullscreen();re()});
+  $('#fl',h)&&($('#fl',h).onclick=()=>{D.flip=!D.flip;re()});
+  $('#nohl',h)&&($('#nohl',h).onclick=()=>{D.hl=null;re()});
+  if($('#fa',h))ac($('#fa',h),{placeholder:'Nom de l’élève',list:()=>sortSt(c.students.filter(s=>Object.values(p.assign).includes(s.id))),onPick:s=>{D.hl=s.id;re()}});
+  $('#dst',h).addEventListener('click',e=>{if(!proj)return;D.hl=null;re()});
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.ui.proj){S.ui.proj=false;render()}});
+
+/* ---------- Onglet Données ---------- */
+function viewData(h){
+  h.innerHTML=`<div class="grid2"><div class="card"><h2>💾 Sauvegarde</h2><p class="muted">Toutes les données restent sur cet appareil. Exporte régulièrement un fichier de sauvegarde.</p><div class="row"><button class="btn b" id="ex">Exporter (JSON)</button><label class="btn g" style="display:inline-block">Importer<input type="file" id="im" accept=".json,application/json" hidden></label></div></div>
+  <div class="card"><h2>🔗 Listes de classe partagées</h2><p class="muted">Format commun à mes autres applis : <code>{classes:[{id,name,students:[{id,prenom,nom,sexe}]}]}</code>. Importe un fichier d’une autre appli ou exporte uniquement les classes.</p><div class="row"><button class="btn g" id="exc">Exporter les classes</button><label class="btn g" style="display:inline-block">Importer des classes<input type="file" id="imc" accept=".json,application/json" hidden></label></div></div></div>
+  <div class="card"><h2>ℹ️ Mode d’emploi rapide</h2><ol style="line-height:1.6;margin:0;padding-left:20px"><li><b>Classes</b> : colle ta liste, indique qui reste ensemble ou doit être séparé (ou 📌 à placer à la main, ⭐ devant).</li><li><b>Salles</b> : dessine tes salles (tables de 1, 2, 4, tableau, bureau orientable).</li><li><b>Plan</b> : choisis la classe + la salle, « Générer ». Retouche en touchant les places.</li><li><b>Affichage</b> : plein écran pour le vidéoprojecteur, avec recherche « Où est… ».</li></ol></div>`;
+  const dl=(name,obj)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  const rd=(f,cb)=>{const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){toast('Fichier illisible')}};r.readAsText(f)};
+  const d=new Date().toISOString().slice(0,10);
+  $('#ex',h).onclick=()=>dl('plans-de-classe-'+d+'.json',S);
+  $('#exc',h).onclick=()=>dl('classes-'+d+'.json',{classes:S.classes.map(c=>({id:c.id,name:c.name,students:c.students.map(s=>({id:s.id,prenom:s.prenom,nom:s.nom,sexe:s.sexe}))}))});
+  $('#im',h).onchange=e=>{const f=e.target.files[0];if(!f)return;rd(f,o=>{if(!o||!Array.isArray(o.classes))return toast('Format inconnu');if(!confirm('Remplacer toutes les données actuelles ?'))return;S=Object.assign({v:1,classes:[],rooms:[],plans:[],ui:{tab:'data'}},o);S.ui=S.ui||{};S.ui.tab='data';save();render();toast('Importé ✔')})};
+  $('#imc',h).onchange=e=>{const f=e.target.files[0];if(!f)return;rd(f,o=>{
+    const list=Array.isArray(o)?o:o.classes;if(!Array.isArray(list))return toast('Format inconnu');
+    let n=0;list.forEach(k=>{if(!k||!Array.isArray(k.students))return;const ex=S.classes.find(c=>c.id===k.id||norm(c.name)===norm(k.name));
+      const sts=k.students.map(s=>({id:s.id||uid(),prenom:s.prenom||'',nom:s.nom||'',sexe:s.sexe||''}));
+      if(ex){sts.forEach(s=>{if(!ex.students.some(x=>x.id===s.id||(norm(x.nom)===norm(s.nom)&&norm(x.prenom)===norm(s.prenom))))ex.students.push(s)})}
+      else S.classes.push({id:k.id||uid(),name:k.name||'Classe',students:sts,rules:[]});n++});
+    save();render();toast(n+' classe(s) importée(s)')})};
+}
+
+/* ---------- Démarrage ---------- */
+(async function(){
+  const st=await dbGet('state');
+  if(st&&Array.isArray(st.classes))S=Object.assign(S,st);
+  S.ui=S.ui||{tab:'classes'};S.ui.proj=false;
+  $('#ver').textContent='v'+VER;
+  render();
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script></body></html>
