@@ -77,7 +77,7 @@ body.proj .stage.zoomable{max-height:none}
 <div id="modal-root"></div><div id="toast"></div>
 <script>
 'use strict';
-const VER='1.2';
+const VER='1.3';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
@@ -147,7 +147,8 @@ function render(){
 }
 
 /* ---------- Géométrie des salles ---------- */
-const TBL={1:{w:1,h:1,s:[[0,0]]},2:{w:2,h:1,s:[[-.5,0],[.5,0]]},4:{w:2,h:2,s:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]}};
+const parseN=v=>v==='4l'?'4l':+v;
+const TBL={'4l':{w:4,h:1,s:[[-1.5,0],[-.5,0],[.5,0],[1.5,0]]},1:{w:1,h:1,s:[[0,0]]},2:{w:2,h:1,s:[[-.5,0],[.5,0]]},4:{w:2,h:2,s:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]}};
 function rotPt(x,y,rot){const a=(rot||0)*Math.PI/180,c=Math.round(Math.cos(a)*1e6)/1e6,s=Math.round(Math.sin(a)*1e6)/1e6;return[x*c-y*s,x*s+y*c]}
 function itemBox(it){
   if(it.type==='table'){const t=TBL[it.n];return[t.w,t.h]}
@@ -388,13 +389,15 @@ function viewRooms(h){
   h.innerHTML=`<div class="grid2" style="grid-template-columns:minmax(240px,300px) 1fr;align-items:start"><div class="card"><h2>🏫 Mes salles</h2><div class="list">${S.rooms.map(r=>`<div class="item ${r.id===rm.id?'on':''}" data-r="${r.id}"><b>${esc(r.name)}</b><span class="sp"></span><span class="muted">${seatsOf(r).length} pl.</span></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="btn" id="nr">+ Salle vide</button><button class="btn b" id="gr">+ En rangées…</button></div></div>
   <div><div class="card"><div class="row"><input id="rn" value="${esc(rm.name)}" style="flex:1;min-width:150px;font-weight:700"><span class="tag t">${seats} places</span><button class="btn g s" id="dup">Dupliquer</button><button class="btn r s" id="del">Supprimer</button></div>
-  <div class="row" style="margin-top:10px"><button class="btn s" data-add="table1">+ Table 1 élève</button><button class="btn s" data-add="table2">+ Table 2 élèves</button><button class="btn s" data-add="table4">+ Table 4 élèves</button><button class="btn b s" data-add="tableau">+ Tableau</button><button class="btn b s" data-add="bureau">+ Bureau prof</button><button class="btn g s" data-add="objet">+ Objet (porte…)</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn s" data-add="table1">+ Table 1 élève</button><button class="btn s" data-add="table2">+ Table 2 élèves</button><button class="btn s" data-add="table4">+ Îlot de 4</button><button class="btn s" data-add="table4l">+ Table de 4 en ligne</button><button class="btn b s" data-add="tableau">+ Tableau</button><button class="btn b s" data-add="bureau">+ Bureau prof</button><button class="btn g s" data-add="objet">+ Objet (porte…)</button></div></div>
   <div class="stage" id="stage"></div><div class="card" id="rpanel" style="margin-top:14px"></div><div class="muted">Glisse les éléments avec le doigt, le stylet ou la souris. Le tableau indique l’avant de la classe.</div></div></div>`;
   $$('[data-r]',h).forEach(e=>e.onclick=()=>{S.ui.roomId=e.dataset.r;S.ui.sel=null;save();render()});
   $('#nr',h).onclick=()=>{const r=newRoom('Nouvelle salle');addItem(r,'tableau',{cx:11,cy:.7,w:8});S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();render()};
-  $('#gr',h).onclick=()=>modal(`<h2>Salle en rangées</h2><div class="list"><label>Type de table <select id="gn"><option value="2">Tables de 2 élèves</option><option value="1">Tables de 1 élève</option><option value="4">Tables de 4 élèves (îlots)</option></select></label><label>Colonnes de tables <input id="gc" type="number" min="1" max="10" value="4" style="width:80px"></label><label>Rangées <input id="gw" type="number" min="1" max="10" value="5" style="width:80px"></label><label>Nom <input id="gnm" value="Salle en rangées"></label></div><p class="muted">Tableau et bureau sont ajoutés en haut : tu pourras ensuite tout déplacer.</p><div class="row"><button class="btn g" id="x">Annuler</button><span class="sp"></span><button class="btn b" id="ok">Créer</button></div>`,b=>{
+  $('#gr',h).onclick=()=>modal(`<h2>Salle en rangées</h2><div class="list"><label>Type de table <select id="gn"><option value="2">Tables de 2 élèves</option><option value="1">Tables de 1 élève</option><option value="4l">Tables de 4 en ligne</option><option value="4">Îlots de 4 (2×2)</option></select></label><label>Colonnes de tables <input id="gc" type="number" min="1" max="10" value="4" style="width:80px"></label><label>Rangées <input id="gw" type="number" min="1" max="10" value="5" style="width:80px"></label><label>Nom <input id="gnm" value="Salle en rangées"></label></div><p class="muted">Tableau et bureau sont ajoutés en haut : tu pourras ensuite tout déplacer.</p><div class="row"><button class="btn g" id="x">Annuler</button><span class="sp"></span><button class="btn b" id="ok">Créer</button></div>`,b=>{
+    const DEF={'1':[6,5],'2':[4,5],'4l':[2,4],'4':[3,3]};
+    $('#gn',b).onchange=e=>{const d=DEF[e.target.value];$('#gc',b).value=d[0];$('#gw',b).value=d[1]};
     $('#x',b).onclick=closeModal;
-    $('#ok',b).onclick=()=>{const r=newRoom($('#gnm',b).value.trim()||'Salle');genRows(r,Math.max(1,+$('#gc',b).value||1),Math.max(1,+$('#gw',b).value||1),+$('#gn',b).value);S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();closeModal();render()};
+    $('#ok',b).onclick=()=>{const r=newRoom($('#gnm',b).value.trim()||'Salle');genRows(r,Math.max(1,+$('#gc',b).value||1),Math.max(1,+$('#gw',b).value||1),parseN($('#gn',b).value));S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();closeModal();render()};
   });
   $('#rn',h).onchange=e=>{rm.name=e.target.value.trim()||rm.name;save();render()};
   $('#dup',h).onclick=()=>{const r=JSON.parse(JSON.stringify(rm));r.id=uid();r.name=rm.name+' (copie)';r.items.forEach(i=>i.id=uid());S.rooms.push(r);S.ui.roomId=r.id;S.ui.sel=null;save();render()};
@@ -405,7 +408,7 @@ function viewRooms(h){
   };
   $$('[data-add]',h).forEach(b=>b.onclick=()=>{
     const k=b.dataset.add;let it;
-    if(k.startsWith('table'))it=addItem(rm,'table',{n:+k.slice(5)});
+    if(k.startsWith('table'))it=addItem(rm,'table',{n:parseN(k.slice(5))});
     else if(k==='tableau')it=addItem(rm,'tableau',{w:6});
     else if(k==='bureau')it=addItem(rm,'bureau',{w:2.4,h:1.2});
     else it=addItem(rm,'objet',{w:1.5,h:1,label:'Porte'});
@@ -442,15 +445,15 @@ function drawPanel(rm){
   const p=$('#rpanel');if(!p)return;
   const it=rm.items.find(i=>i.id===S.ui.sel);
   const step=(k,l,s,min,max)=>`<span class="row" style="gap:4px"><span class="muted">${l}</span><button class="btn g s" data-st="${k}" data-d="-${s}">−</button><b>${it[k]}</b><button class="btn g s" data-st="${k}" data-d="${s}">+</button></span>`;
-  const nm={table:'Table de '+(it&&it.n),tableau:'Tableau',bureau:'Bureau du prof',objet:'Objet'}[it&&it.type];
-  p.innerHTML=(it?`<div class="row"><b>${nm}</b><button class="btn g s" id="rl">⟲ 90°</button><button class="btn g s" id="rr">⟳ 90°</button><button class="btn g s" id="dp">Dupliquer</button><button class="btn r s" id="rm">Retirer</button></div><div class="row" style="margin-top:8px">${it.type==='table'?`<select id="tn"><option value="1">1 élève</option><option value="2">2 élèves</option><option value="4">4 élèves</option></select>`:''}${it.type!=='table'?step('w','Largeur',.5):''}${it.type==='bureau'||it.type==='objet'?step('h','Hauteur',.5):''}${it.type==='objet'?`<input id="ol" value="${esc(it.label||'')}" style="width:150px" placeholder="Libellé">`:''}</div>`:'<span class="muted">Touche un élément pour le tourner, le dupliquer ou le modifier.</span>')+`<div class="row" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><span class="muted">Taille de la zone</span><button class="btn g s" data-rs="w-1">−</button><b>${rm.w}</b><button class="btn g s" data-rs="w1">+</button><span class="muted">×</span><button class="btn g s" data-rs="h-1">−</button><b>${rm.h}</b><button class="btn g s" data-rs="h1">+</button></div>`;
+  const nm={table:(it&&it.n==='4l')?'Table de 4 en ligne':(it&&it.n===4)?'Îlot de 4':'Table de '+(it&&it.n),tableau:'Tableau',bureau:'Bureau du prof',objet:'Objet'}[it&&it.type];
+  p.innerHTML=(it?`<div class="row"><b>${nm}</b><button class="btn g s" id="rl">⟲ 90°</button><button class="btn g s" id="rr">⟳ 90°</button><button class="btn g s" id="dp">Dupliquer</button><button class="btn r s" id="rm">Retirer</button></div><div class="row" style="margin-top:8px">${it.type==='table'?`<select id="tn"><option value="1">1 élève</option><option value="2">2 élèves</option><option value="4l">4 en ligne</option><option value="4">Îlot de 4</option></select>`:''}${it.type!=='table'?step('w','Largeur',.5):''}${it.type==='bureau'||it.type==='objet'?step('h','Hauteur',.5):''}${it.type==='objet'?`<input id="ol" value="${esc(it.label||'')}" style="width:150px" placeholder="Libellé">`:''}</div>`:'<span class="muted">Touche un élément pour le tourner, le dupliquer ou le modifier.</span>')+`<div class="row" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><span class="muted">Taille de la zone</span><button class="btn g s" data-rs="w-1">−</button><b>${rm.w}</b><button class="btn g s" data-rs="w1">+</button><span class="muted">×</span><button class="btn g s" data-rs="h-1">−</button><b>${rm.h}</b><button class="btn g s" data-rs="h1">+</button></div>`;
   if(it){
     const redo=()=>{save();drawStage(rm);drawPanel(rm)};
     $('#rl',p).onclick=()=>{it.rot=((it.rot||0)+270)%360;redo()};
     $('#rr',p).onclick=()=>{it.rot=((it.rot||0)+90)%360;redo()};
     $('#dp',p).onclick=()=>{const c={...it,id:uid(),cx:Math.min(rm.w,it.cx+1),cy:Math.min(rm.h,it.cy+1)};rm.items.push(c);S.ui.sel=c.id;redo()};
     $('#rm',p).onclick=()=>{const n=S.plans.filter(q=>q.roomId===rm.id&&Object.keys(q.assign).some(k=>k.startsWith(it.id+':'))).length;if(n&&!confirm('Des élèves sont placés ici dans '+n+' plan(s). Retirer quand même ?'))return;rm.items=rm.items.filter(i=>i.id!==it.id);S.plans.filter(q=>q.roomId===rm.id).forEach(q=>{for(const k of Object.keys(q.assign))if(k.startsWith(it.id+':')){delete q.assign[k];delete q.locked[k]}});S.ui.sel=null;redo()};
-    if($('#tn',p)){$('#tn',p).value=it.n;$('#tn',p).onchange=e=>{it.n=+e.target.value;redo()}}
+    if($('#tn',p)){$('#tn',p).value=it.n;$('#tn',p).onchange=e=>{it.n=parseN(e.target.value);redo()}}
     if($('#ol',p))$('#ol',p).oninput=e=>{it.label=e.target.value;save();drawStage(rm)};
     $$('[data-st]',p).forEach(b=>b.onclick=()=>{it[b.dataset.st]=Math.max(.5,Math.min(20,it[b.dataset.st]+ +b.dataset.d));redo()});
   }
@@ -459,6 +462,13 @@ function drawPanel(rm){
 
 /* ---------- Moteur de placement ---------- */
 const APART=2.2,NEAR=1.6;
+let LINKS=new Map();
+function buildLinks(rm){
+  LINKS=new Map();
+  const ts=rm.items.filter(i=>i.type==='table').map(i=>{const[w,h]=itemBox(i),sw=Math.round((i.rot||0)/90)%2,q=sw?[h,w]:[w,h];return{id:i.id,cx:i.cx,cy:i.cy,hw:q[0]/2,hh:q[1]/2}});
+  ts.forEach(a=>{const s=new Set([a.id]);ts.forEach(b=>{if(a===b)return;const gx=Math.abs(a.cx-b.cx)-a.hw-b.hw,gy=Math.abs(a.cy-b.cy)-a.hh-b.hh;if(Math.max(gx,gy)<.3)s.add(b.id)});LINKS.set(a.id,s)});
+}
+const sameGroup=(a,b)=>a.tid===b.tid||(LINKS.get(a.tid)||new Set()).has(b.tid);
 const sdist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function cleanPlan(p){
   const c=cls(p.classId),rm=room(p.roomId);if(!c||!rm)return;
@@ -492,7 +502,7 @@ function ruleCost(c,w,rm,opts){
   }
   for(const s of c.students){
     if(!s.seul)continue;const a=w.get(s.id);if(!a)continue;
-    w.forEach((b,sid)=>{if(sid!==s.id&&b.tid===a.tid)cost+=40});
+    w.forEach((b,sid)=>{if(sid!==s.id&&sameGroup(a,b))cost+=40});
   }
   if(opts.mix){
     const bt={};
@@ -503,6 +513,7 @@ function ruleCost(c,w,rm,opts){
 }
 function generate(p){
   const c=cls(p.classId),rm=room(p.roomId);if(!c||!rm)return;
+  buildLinks(rm);
   cleanPlan(p);
   const opts=p.opts||{};
   for(const k of Object.keys(p.assign))if(!p.locked[k])delete p.assign[k];
@@ -534,6 +545,7 @@ function generate(p){
   occ.forEach((sid,i)=>{if(sid)p.assign[freeSeats[i].key]=sid});
 }
 function analyze(p){
+  buildLinks(room(p.roomId));
   const c=cls(p.classId),rm=room(p.roomId),w=whereMap(p),bad=new Set(),apart=[],tog=[];
   for(const r of c.rules||[]){
     const ids=r.ids.filter(i=>w.has(i));
@@ -547,7 +559,7 @@ function analyze(p){
   const seulBad=[];
   for(const s of c.students){
     if(!s.seul||!w.has(s.id))continue;const a=w.get(s.id);
-    w.forEach((b,sid)=>{if(sid!==s.id&&b.tid===a.tid){bad.add(a.key);bad.add(b.key);seulBad.push(fullName(s))}});
+    w.forEach((b,sid)=>{if(sid!==s.id&&sameGroup(a,b)){bad.add(a.key);bad.add(b.key);seulBad.push(fullName(s))}});
   }
   const placed=new Set(Object.values(p.assign));
   const unplaced=c.students.filter(s=>!placed.has(s.id));
@@ -612,7 +624,7 @@ function drawPlan(host,p){
   <button class="btn" id="gen">🎲 Générer</button><button class="btn g s" id="clr">Vider (sauf 📌)</button><button class="btn g s" id="und" ${(UNDO[p.id]||[]).length?'':'disabled'}>↶ Annuler</button><button class="btn g s" id="lka">📌 Tout fixer</button><button class="btn g s" id="ulk">Tout libérer</button><span class="sp"></span><label class="chk"><input type="checkbox" id="of" ${p.opts.front?'checked':''}>Plutôt devant</label><label class="chk"><input type="checkbox" id="om" ${p.opts.mix?'checked':''}>Alterner F/G</label></div>
   <div class="muted" style="margin-top:6px">${placed.size}/${c.students.length} élèves placés · ${a.seats} places. Salle changée = règles réadaptées d’un clic sur « Générer ».</div></div>
   <div class="stage" id="pst">${roomSVG(rm,{mode:'plan',cl:c,assign:p.assign,locked:p.locked,bad:a.bad,pend:sel,nums:true})}</div>
-  ${a.seul.length?`<div class="warn">🧍 Doit être seul(e) mais partage une table : ${a.seul.map(esc).join(' · ')} — la salle n’a peut-être pas assez de places libres.</div>`:''}${a.apart.length?`<div class="warn">⚠️ À séparer mais trop proches : ${a.apart.map(esc).join(' · ')}</div>`:''}${a.tog.length?`<div class="warn" style="background:#fff8e1;border-color:#f0d98a">ℹ️ Pas voisins alors que c’est souhaité : ${a.tog.map(esc).join(' · ')}</div>`:''}${!a.apart.length&&!a.tog.length&&!a.seul.length&&placed.size?'<div class="ok">✅ Toutes les règles sont respectées.</div>':''}
+  ${a.seul.length?`<div class="warn">🧍 Doit être seul(e) mais a un voisin (même table ou table collée) : ${a.seul.map(esc).join(' · ')} — la salle n’a peut-être pas assez de places libres.</div>`:''}${a.apart.length?`<div class="warn">⚠️ À séparer mais trop proches : ${a.apart.map(esc).join(' · ')}</div>`:''}${a.tog.length?`<div class="warn" style="background:#fff8e1;border-color:#f0d98a">ℹ️ Pas voisins alors que c’est souhaité : ${a.tog.map(esc).join(' · ')}</div>`:''}${!a.apart.length&&!a.tog.length&&!a.seul.length&&placed.size?'<div class="ok">✅ Toutes les règles sont respectées.</div>':''}
   </div><div>
   <div class="card"><h3>${sel?'Place sélectionnée':'Placer un élève'}</h3>${sel?`<div class="muted" style="margin-bottom:6px">Place n°${seatsOf(rm).find(s=>s.key===sel).num}${seatSid?' — '+esc(fullName(stById(c,seatSid))):' (vide)'}</div>`:'<div class="muted" style="margin-bottom:6px">Touche une place, puis tape un nom (saisie semi-automatique). Touche une 2e place pour échanger.</div>'}
   <div id="acp"></div>
@@ -664,7 +676,18 @@ function drawPlan(host,p){
   }});
   if(sel&&!seatSid)acx.focus();
   const lk=$('#lk');if(lk)lk.onclick=()=>{if(p.locked[sel])delete p.locked[sel];else p.locked[sel]=true;save();drawPlan(host,p)};
-  const so=$('#sol');if(so)so.onclick=()=>{const s=stById(c,seatSid);s.seul=!s.seul;if(s.seul){pushUndo(p);const a=seatsOf(rm).find(x=>x.key===sel);const mates=seatsOf(rm).filter(x=>x.tid===a.tid&&x.key!==sel&&p.assign[x.key]);if(mates.length){const free=seatsOf(rm).filter(x=>!p.assign[x.key]&&!seatsOf(rm).some(y=>y.tid===x.tid&&p.assign[y.key]));mates.forEach((m,i)=>{if(free[i]){p.assign[free[i].key]=p.assign[m.key];delete p.assign[m.key];delete p.locked[m.key]}})}p.locked[sel]=true}save();drawPlan(host,p)};
+  const so=$('#sol');if(so)so.onclick=()=>{
+    const s=stById(c,seatSid);s.seul=!s.seul;
+    if(s.seul){
+      pushUndo(p);buildLinks(rm);
+      const all=seatsOf(rm),me=all.find(x=>x.key===sel),grp=LINKS.get(me.tid)||new Set([me.tid]);
+      const mates=all.filter(x=>grp.has(x.tid)&&x.key!==sel&&p.assign[x.key]);
+      const tids=[...new Set(all.map(x=>x.tid))].filter(t=>{const g=LINKS.get(t)||new Set([t]);return !g.has(me.tid)&&!all.some(x=>g.has(x.tid)&&p.assign[x.key])});
+      const free=all.filter(x=>tids.includes(x.tid));
+      let moved=0;mates.forEach((m,i)=>{if(free[i]){p.assign[free[i].key]=p.assign[m.key];delete p.assign[m.key];delete p.locked[m.key];moved++}});
+      p.locked[sel]=true;if(moved<mates.length)toast('Pas assez de tables libres pour isoler complètement');
+    }
+    save();drawPlan(host,p)};
   const rv=$('#rmv');if(rv)rv.onclick=()=>{pushUndo(p);delete p.assign[sel];delete p.locked[sel];save();drawPlan(host,p)};
   $$('[data-un]',host).forEach(b=>b.onclick=()=>{
     if(!sel)return toast('Touche d’abord une place vide');
