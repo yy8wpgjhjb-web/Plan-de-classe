@@ -63,9 +63,12 @@ label.chk input{width:18px;height:18px;padding:0}
 body.proj header{display:none}
 body.proj main{max-width:none;padding:0}
 body.proj .noproj{display:none!important}
-body.proj .stage{border:0;border-radius:0;background:#f8f1dc}
-body.proj .stage svg{max-height:100vh;height:100vh}
-.projbar{position:fixed;right:10px;top:10px;z-index:60;display:flex;gap:6px;opacity:.25}
+body.proj .stage{border:0;border-radius:0;background:#f8f1dc;height:100vh;overflow:auto}
+body.proj .stage svg{max-height:calc(100vh - 56px);height:calc(100vh - 56px);width:100%}
+.stage.zoomable{overflow:auto;touch-action:pan-x pan-y pinch-zoom;max-height:82vh}
+body.proj .stage.zoomable{max-height:none}
+.zbtn{min-width:40px}
+.projbar{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;gap:6px;opacity:.25}
 .projbar:hover,.projbar:focus-within{opacity:1}
 @media print{header,.noprint,.projbar,#tabs{display:none!important}body{background:#fff}.card{border:0;box-shadow:none}.stage{border:0}.stage svg{max-height:none}}
 </style></head><body>
@@ -74,7 +77,7 @@ body.proj .stage svg{max-height:100vh;height:100vh}
 <div id="modal-root"></div><div id="toast"></div>
 <script>
 'use strict';
-const VER='1.0';
+const VER='1.1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
@@ -190,18 +193,27 @@ function flipRoom(rm){
 }
 
 /* ---------- Dessin SVG d'une salle ---------- */
+function dispLabel(c,st){
+  const same=c.students.filter(o=>o.id!==st.id&&norm(o.prenom)===norm(st.prenom));
+  if(!same.length)return{pn:st.prenom,sub:''};
+  const mine=norm(st.nom);let k=1;
+  while(k<mine.length&&same.some(o=>norm(o.nom).slice(0,k)===mine.slice(0,k)))k++;
+  return{pn:st.prenom,sub:st.nom.slice(0,k).toUpperCase()+'.'};
+}
 const fit=(t,max,w,k)=>Math.min(max,w/(Math.max(1,String(t).length)*k));
 function roomSVG(rm,o){
   o=o||{};
   const mode=o.mode||'edit';
   const numMap=new Map(seatsOf(rm).map(s=>[s.key,s.num]));
   const R=(o.flip&&mode!=='edit')?flipRoom(rm):rm;
+  let dfs=.4;
+  if(mode==='display'&&o.cl){const ml=Math.max(3,...Object.values(o.assign||{}).map(i=>{const s=stById(o.cl,i);return s?s.prenom.length:0}));dfs=Math.min(.5,.88/(ml*.6))}
   let vb,bg='';
   if(mode==='edit'){
     vb=`0 0 ${rm.w} ${rm.h}`;
     bg=`<defs><pattern id="g" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#e0d3ac" stroke-width=".03"/></pattern></defs><rect width="${rm.w}" height="${rm.h}" fill="#f8f1dc"/><rect width="${rm.w}" height="${rm.h}" fill="url(#g)"/>`;
   }else{
-    const b=bounds(R),m=.7;
+    const b=bounds(R),m=.35;
     vb=`${b.x0-m} ${b.y0-m} ${b.x1-b.x0+2*m} ${b.y1-b.y0+2*m}`;
   }
   let g='';
@@ -235,9 +247,15 @@ function roomSVG(rm,o){
     if(st){
       const sc=hl?1.12:1;
       c+=`<g transform="scale(${sc})"><rect x="-.47" y="-.47" width=".94" height=".94" rx=".1" fill="${hl?'#ffe27a':'#fffdf5'}" stroke="${bad?'#d6455d':lock&&mode==='plan'?'#3f9d6b':'#b58a55'}" stroke-width="${bad||hl||(lock&&mode==='plan')?.07:.035}"/>`;
-      const pn=st.prenom,nm=st.nom.toUpperCase();
-      c+=`<text y="-.06" text-anchor="middle" dominant-baseline="middle" font-size="${fit(pn,.24,.86,.55)}" fill="#24324a" font-weight="600">${esc(pn)}</text>`;
-      c+=`<text y=".24" text-anchor="middle" dominant-baseline="middle" font-size="${fit(nm,.24,.86,.66)}" fill="#1f4d3a" font-weight="800">${esc(nm)}</text>`;
+      if(mode==='display'){
+        const lb=dispLabel(o.cl,st);
+        c+=`<text y="${lb.sub?-.1:.02}" text-anchor="middle" dominant-baseline="middle" font-size="${dfs}" fill="#1f4d3a" font-weight="800">${esc(lb.pn)}</text>`;
+        if(lb.sub)c+=`<text y=".27" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(.26,.84/(lb.sub.length*.7))}" fill="#6b7488" font-weight="700">${esc(lb.sub)}</text>`;
+      }else{
+        const pn=st.prenom,nm=st.nom.toUpperCase();
+        c+=`<text y="-.06" text-anchor="middle" dominant-baseline="middle" font-size="${fit(pn,.24,.86,.55)}" fill="#24324a" font-weight="600">${esc(pn)}</text>`;
+        c+=`<text y=".24" text-anchor="middle" dominant-baseline="middle" font-size="${fit(nm,.24,.86,.66)}" fill="#1f4d3a" font-weight="800">${esc(nm)}</text>`;
+      }
       if(o.nums)c+=`<text x="-.41" y="-.36" font-size=".14" fill="#8a7a58" dominant-baseline="middle">${num}</text>`;
       if(lock&&mode==='plan')c+=`<text x=".33" y="-.34" font-size=".17" text-anchor="middle" dominant-baseline="middle">📌</text>`;
       c+='</g>';
@@ -617,17 +635,28 @@ function viewDisplay(h){
   if(!plans.length){h.innerHTML=`<div class="card"><h2>📽️ Affichage</h2><p>Aucun plan prêt. Crée-en un dans l’onglet <b>Plan</b>.</p></div>`;return}
   let p=curPlan();if(!p||!plans.includes(p))p=plans[0];S.ui.planId=p.id;
   const c=cls(p.classId),rm=room(p.roomId);
-  const D=S.ui.disp=S.ui.disp||{flip:false,nums:false,hl:null};
+  const D=S.ui.disp=S.ui.disp||{flip:false,nums:false,hl:null};D.zoom=D.zoom||1;
+  const re=()=>render();
   const hl=D.hl&&stById(c,D.hl)?new Set([D.hl]):null;
   const proj=!!S.ui.proj;
-  h.innerHTML=`${proj?`<div class="projbar"><button class="btn s" id="fl">⇅ Vue élèves</button><button class="btn s" id="ex">✕ Quitter</button></div>`:''}
+  h.innerHTML=`${proj?`<div class="projbar"><button class="btn s zbtn" id="zm">🔍−</button><button class="btn s zbtn" id="zp">🔍+</button><button class="btn s" id="fl">⇅ Vue élèves</button><button class="btn s" id="ex">✕ Quitter</button></div>`:''}
   <div class="card noproj"><div class="row"><label>Classe <select id="dc">${[...new Set(plans.map(q=>q.classId))].map(i=>`<option value="${i}" ${i===c.id?'selected':''}>${esc(cls(i).name)}</option>`).join('')}</select></label>
   <label>Plan <select id="dp">${plans.filter(q=>q.classId===c.id).map(q=>`<option value="${q.id}" ${q.id===p.id?'selected':''}>${esc(q.name)} — ${esc(room(q.roomId).name)}</option>`).join('')}</select></label>
   <label class="chk"><input type="checkbox" id="dn" ${D.nums?'checked':''}>N° de place</label><label class="chk"><input type="checkbox" id="df" ${D.flip?'checked':''}>Tableau en bas (vue du fond)</label>
-  <span class="sp"></span><button class="btn b" id="pr">📽️ Plein écran</button><button class="btn g" id="pt">🖨️ Imprimer</button></div>
+  <span class="sp"></span><span class="row" style="gap:4px"><button class="btn g s zbtn" id="zm2">−</button><b id="zl" style="min-width:48px;text-align:center">${Math.round(D.zoom*100)}%</b><button class="btn g s zbtn" id="zp2">+</button><button class="btn g s" id="zr">Ajuster</button></span><button class="btn b" id="pr">📽️ Plein écran</button><button class="btn g" id="pt">🖨️ Imprimer</button></div>
   <div class="row" style="margin-top:8px"><span>🔍 Où est…</span><div id="fa" style="flex:1;min-width:200px;max-width:320px"></div>${hl?'<button class="btn g s" id="nohl">Effacer</button>':''}</div></div>
-  <div class="stage" id="dst"><div style="padding:6px 14px 0;font:700 clamp(20px,3vw,34px) 'Chalkboard SE','Marker Felt',cursive;color:#1f4d3a;display:flex;justify-content:space-between"><span>${esc(c.name)}</span><span style="opacity:.7">${esc(rm.name)}</span></div>${roomSVG(rm,{mode:'display',cl:c,assign:p.assign,nums:D.nums,flip:D.flip,hl})}</div>`;
-  const re=()=>render();
+  <div class="stage zoomable" id="dst"><div style="padding:6px 14px 0;font:700 clamp(20px,3vw,34px) 'Chalkboard SE','Marker Felt',cursive;color:#1f4d3a;display:flex;justify-content:space-between"><span>${esc(c.name)}</span><span style="opacity:.7">${esc(rm.name)}</span></div><div id="dsv" style="${D.zoom>1?`width:${D.zoom*100}%`:''}">${roomSVG(rm,{mode:'display',cl:c,assign:p.assign,nums:D.nums,flip:D.flip,hl})}</div></div>`;
+  const sv=$('#dsv svg',h);if(sv&&D.zoom>1){sv.style.maxHeight='none';sv.style.height='auto';sv.style.width='100%'}
+  const dst=$('#dst',h);
+  if(D.zoom>1){dst.scrollLeft=(dst.scrollWidth-dst.clientWidth)/2;dst.scrollTop=Math.max(0,(dst.scrollHeight-dst.clientHeight)/2*.6)}
+  let pan=null;
+  dst.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&D.zoom>1)pan={x:e.clientX,y:e.clientY,l:dst.scrollLeft,t:dst.scrollTop}});
+  dst.addEventListener('pointermove',e=>{if(!pan)return;dst.scrollLeft=pan.l-(e.clientX-pan.x);dst.scrollTop=pan.t-(e.clientY-pan.y)});
+  window.addEventListener('pointerup',()=>{pan=null});
+  const zoom=d=>{D.zoom=Math.max(1,Math.min(6,Math.round((D.zoom+d)*4)/4));save();re()};
+  ['zm','zm2'].forEach(i=>$('#'+i,h)&&($('#'+i,h).onclick=ev=>{ev.stopPropagation();zoom(-.5)}));
+  ['zp','zp2'].forEach(i=>$('#'+i,h)&&($('#'+i,h).onclick=ev=>{ev.stopPropagation();zoom(.5)}));
+  $('#zr',h)&&($('#zr',h).onclick=()=>{D.zoom=1;save();re()});
   $('#dc',h)&&($('#dc',h).onchange=e=>{const q=plans.find(x=>x.classId===e.target.value);S.ui.planId=q.id;S.ui.planClass=q.classId;D.hl=null;save();re()});
   $('#dp',h)&&($('#dp',h).onchange=e=>{S.ui.planId=e.target.value;D.hl=null;save();re()});
   $('#dn',h)&&($('#dn',h).onchange=e=>{D.nums=e.target.checked;save();re()});
@@ -638,7 +667,8 @@ function viewDisplay(h){
   $('#fl',h)&&($('#fl',h).onclick=()=>{D.flip=!D.flip;re()});
   $('#nohl',h)&&($('#nohl',h).onclick=()=>{D.hl=null;re()});
   if($('#fa',h))ac($('#fa',h),{placeholder:'Nom de l’élève',list:()=>sortSt(c.students.filter(s=>Object.values(p.assign).includes(s.id))),onPick:s=>{D.hl=s.id;re()}});
-  $('#dst',h).addEventListener('click',e=>{if(!proj)return;D.hl=null;re()});
+  $('#dst',h).addEventListener('click',e=>{if(!proj||!D.hl)return;D.hl=null;re()});
+  if(!window._zk){window._zk=1;document.addEventListener('keydown',e=>{if(S.ui.tab!=='display'||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName))return;const d=S.ui.disp;if(!d)return;if(e.key==='+'||e.key==='='){d.zoom=Math.min(6,(d.zoom||1)+.5);render()}else if(e.key==='-'){d.zoom=Math.max(1,(d.zoom||1)-.5);render()}})}
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.ui.proj){S.ui.proj=false;render()}});
 
